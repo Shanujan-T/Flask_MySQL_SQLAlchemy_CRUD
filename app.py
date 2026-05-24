@@ -136,6 +136,36 @@ class Course(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+@app.route('/api/courses', methods=['POST'])
+def create_course():
+    data = request.get_json()
+    if not data:
+        return jsonify({'error':'Data is required'}),400
+    
+    if not data.get('course_title'):
+        return jsonify ({'error':'Course Title is required'}),400
+    
+    if not data.get('course_fee'):
+        return jsonify ({'error':'Course Fee is required'}),400
+    
+    if not data.get('duration_months'):
+        return jsonify ({'error':'Duration Months is required'}),400
+
+    try:
+        new_course = Course(
+            course_title=data['course_title'],
+            course_fee=data['course_fee'],
+            duration_months=data['duration_months'],
+            description=data.get['description'],
+            is_available=data.get('is_available', True)
+        )
+        db.session.add(new_course)
+        db.session.commit()
+        return jsonify({'message': 'Course added successfully!'}), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error':(e)}), 400
+
 
 if __name__ == "__main__":
     try:
