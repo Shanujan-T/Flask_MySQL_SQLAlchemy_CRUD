@@ -221,7 +221,16 @@ def update_course(id):
     except Exception as e:
         db.session.rollback()
         return jsonify({'error':(e)}), 400
+    
 
+@app.route('/api/courses/<int:id>', methods=['DELETE'])
+def delete_course(id):
+    course=Course.query.get(id)
+    if not course:
+        return jsonify({'message':'Course not Found'})
+    db.session.delete(course)
+    db.session.commit()
+    return jsonify({'message':'Course Deleted Successfully!'})
 
 
 if __name__ == "__main__":
