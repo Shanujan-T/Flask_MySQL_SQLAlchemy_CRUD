@@ -187,6 +187,22 @@ def get_courses():
     return jsonify(courses_list)
 
 
+@app.route('/api/courses/<int:id>', methods=['GET'])
+def get_course(id):
+    course=Course.query.get(id)
+    if not course:
+        return jsonify({'message':'Course not Found'}),404
+    return jsonify({
+            'id':course.id,
+            'course_title':course.course_title,
+            'course_fee':course.course_fee,
+            'duration_months':course.duration_months,
+            'description':course.description,
+            'is_available':course.is_available,
+            'created_at':course.created_at
+    })
+
+
 
 if __name__ == "__main__":
     try:
