@@ -91,6 +91,29 @@ def get_student(id):
 
 
 
+@app.route('/api/students/<int:id>', methods=['PUT'])
+def update_student(id):
+    data=request.get_json()
+    student=Student.query.get(id)
+    if not student:
+        return jsonify({'message':'Student not Found'}),404
+    try:
+        student.full_name = data.get('full_name',student.full_name)
+        student.email = data.get('email', student.email)
+        student.age = data.get('age', student.age)
+        student.cgpa = data.get('cgpa', student.cgpa)
+        student.is_active = data.get('is_active', student.is_active)
+        student.joined_date = data.get('joined_date', student.joined_date)
+        student.created_at = data.get('created_at', student.created_at)
+        db.session.commit()
+        return jsonify({'message': 'Student updated successfully!'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error':(e)}), 400
+    
+
+
+
 if __name__ == "__main__":
     try:
         with app.app_context():
