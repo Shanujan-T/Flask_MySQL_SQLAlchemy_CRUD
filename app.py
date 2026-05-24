@@ -51,6 +51,27 @@ def create_student():
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 400
+    
+
+
+@app.route('/api/students', methods=['GET'])
+def get_students():
+    students=Student.query.all()
+    students_list=[]
+    for student in students:
+        students_list.append({
+            'id':student.id,
+            'full_name':student.full_name,
+            'email':student.email,
+            'age':student.age,
+            'cgpa':student.cgpa,
+            'is_active':student.is_active,
+            'joined_date':student.joined_date,
+            'created_at':student.created_at
+        })
+
+    return jsonify(students_list)
+
 
 
 if __name__ == "__main__":
