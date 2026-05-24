@@ -26,20 +26,21 @@ class Student(db.Model):
 
 @app.route('/api/students', methods=['POST'])
 def create_student():
-    data = request.get_json()
-    if not data:
-        return jsonify({'error':'Request data is required'}),400
-    
-    if not data.get('full_name'):
-        return jsonify ({'error':'Name is required'}),400
-    
-    if not data.get('age'):
-        return jsonify ({'error':'Age is required'}),400
-    
-    if not data.get('joined_date'):
-        return jsonify ({'error':'Joined Date is required'}),400
-
     try:
+        data = request.get_json()
+        if not data:
+            return jsonify({'error':'Request data is required'}),400
+    
+        if not data.get('full_name'):
+            return jsonify ({'error':'Name is required'}),400
+    
+        if not data.get('age'):
+            return jsonify ({'error':'Age is required'}),400
+    
+        if not data.get('joined_date'):
+            return jsonify ({'error':'Joined Date is required'}),400
+
+    
         new_student = Student(
             full_name=data['full_name'],
             email=data['email'],
@@ -138,25 +139,26 @@ class Course(db.Model):
 
 @app.route('/api/courses', methods=['POST'])
 def create_course():
-    data = request.get_json()
-    if not data:
-        return jsonify({'error':'Data is required'}),400
-    
-    if not data.get('course_title'):
-        return jsonify ({'error':'Course Title is required'}),400
-    
-    if not data.get('course_fee'):
-        return jsonify ({'error':'Course Fee is required'}),400
-    
-    if not data.get('duration_months'):
-        return jsonify ({'error':'Duration Months is required'}),400
-
     try:
+        data = request.get_json()
+        if not data:
+            return jsonify({'error':'Request data is required'}),400
+    
+        if not data.get('course_title'):
+            return jsonify ({'error':'Course Title is required'}),400
+    
+        if data.get('course_fee') is None:
+            return jsonify ({'error':'Course Fee is required'}),400
+    
+        if data.get('duration_months') is None:
+            return jsonify ({'error':'Duration Months are required'}),400
+
+    
         new_course = Course(
             course_title=data['course_title'],
             course_fee=data['course_fee'],
             duration_months=data['duration_months'],
-            description=data.get['description'],
+            description=data.get('description'),
             is_available=data.get('is_available', True)
         )
         db.session.add(new_course)
@@ -164,7 +166,26 @@ def create_course():
         return jsonify({'message': 'Course added successfully!'}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error':(e)}), 400
+        return jsonify({'error': str(e)}), 400
+    
+
+@app.route('/api/courses', methods=['GET'])
+def get_courses():
+    courses=Course.query.all()
+    courses_list=[]
+    for course in courses:
+        courses_list.append({
+            'id':course.id,
+            'course_title':course.course_title,
+            'course_fee':course.course_fee,
+            'duration_months':course.duration_months,
+            'description':course.description,
+            'is_available':course.is_available,
+            'created_at':course.created_at
+        })
+
+    return jsonify(courses_list)
+
 
 
 if __name__ == "__main__":
