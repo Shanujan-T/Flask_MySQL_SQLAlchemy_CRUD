@@ -4,6 +4,7 @@ from sqlalchemy import text
 from datetime import datetime
 
 app=Flask(__name__)
+app.json.sort_keys = False
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:root123@localhost/flask_web_development"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -71,6 +72,22 @@ def get_students():
         })
 
     return jsonify(students_list)
+
+@app.route('/api/students/<int:id>', methods=['GET'])
+def get_student(id):
+    student=Student.query.get(id)
+    if not student:
+        return jsonify({'message':'Student not Found'}),404
+    return jsonify({
+            'id':student.id,
+            'full_name':student.full_name,
+            'email':student.email,
+            'age':student.age,
+            'cgpa':student.cgpa,
+            'is_active':student.is_active,
+            'joined_date':student.joined_date,
+            'created_at':student.created_at
+    })
 
 
 
