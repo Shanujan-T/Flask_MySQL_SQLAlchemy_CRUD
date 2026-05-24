@@ -11,6 +11,8 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
+# Student
+
 class Student(db.Model):
     __tablename__="students"
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -36,7 +38,7 @@ def create_student():
     
     if not data.get('joined_date'):
         return jsonify ({'error':'Joined Date is required'}),400
-    
+
     try:
         new_student = Student(
             full_name=data['full_name'],
@@ -53,7 +55,6 @@ def create_student():
         db.session.rollback()
         return jsonify({'error': str(e)}), 400
     
-
 
 @app.route('/api/students', methods=['GET'])
 def get_students():
@@ -73,6 +74,7 @@ def get_students():
 
     return jsonify(students_list)
 
+
 @app.route('/api/students/<int:id>', methods=['GET'])
 def get_student(id):
     student=Student.query.get(id)
@@ -88,7 +90,6 @@ def get_student(id):
             'joined_date':student.joined_date,
             'created_at':student.created_at
     })
-
 
 
 @app.route('/api/students/<int:id>', methods=['PUT'])
@@ -112,7 +113,6 @@ def update_student(id):
         return jsonify({'error':(e)}), 400
     
 
-
 @app.route('/api/students/<int:id>', methods=['DELETE'])
 def delete_student(id):
     student=Student.query.get(id)
@@ -121,6 +121,19 @@ def delete_student(id):
     db.session.delete(student)
     db.session.commit()
     return jsonify({'message':'Student Deleted Successfully!'})
+
+
+# Course
+
+class Course(db.Model):
+    __tablename__="courses"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    course_title = db.Column(db.String(100), unique=True, nullable=False)
+    course_fee = db.Column(db.Float, nullable=False)
+    duration_months = db.Column(db.Integer, nullable=False)
+    description = db.Column(db.Text)
+    is_available = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 
