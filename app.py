@@ -113,6 +113,16 @@ def update_student(id):
     
 
 
+@app.route('/api/students/<int:id>', methods=['DELETE'])
+def delete_student(id):
+    student=Student.query.get(id)
+    if not student:
+        return jsonify({'message':'Student not Found'})
+    db.session.delete(student)
+    db.session.commit()
+    return jsonify({'message':'Student Deleted Successfully!'})
+
+
 
 if __name__ == "__main__":
     try:
