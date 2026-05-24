@@ -203,6 +203,26 @@ def get_course(id):
     })
 
 
+@app.route('/api/courses/<int:id>', methods=['PUT'])
+def update_course(id):
+    data=request.get_json()
+    course=Course.query.get(id)
+    if not course:
+        return jsonify({'message':'Course not Found'}),404
+    try:
+        course.course_title = data.get('course_title',course.course_title)
+        course.course_fee = data.get('course_fee', course.course_fee)
+        course.duration_months = data.get('duration_months', course.duration_months)
+        course.description = data.get('description', course.description)
+        course.is_available = data.get('is_available', course.is_available)
+        course.created_at = data.get('created_at', course.created_at)
+        db.session.commit()
+        return jsonify({'message': 'Course updated successfully!'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error':(e)}), 400
+
+
 
 if __name__ == "__main__":
     try:
