@@ -1,5 +1,7 @@
 from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import text
+from datetime import datetime
 
 app=Flask(__name__)
 
@@ -17,8 +19,49 @@ class Student(db.Model):
     cgpa = db.Column(db.Float, nullable=False, default=0.0)
     is_active = db.Column(db.Boolean, default=True)
     joined_date = db.Column(db.Date, nullable=False)
-    created_at = db.Column(db.DateTime, server_default=db.func.now())
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+@app.route('/api/students', methods=['POST'])
+def create_student():
+    data = request.get_json()
+    if not data:
+        return jsonify({'error':'Request data is required'}),400
+    
+    if not data.get('full_name'):
+        return jsonify ({'error':'Name is required'}),400
+    
+    if not data.get('age'):
+        return jsonify ({'error':'Age is required'}),400
+    
+    if not data.get('joined_date'):
+        return jsonify ({'error':'Joined Date is required'}),400
+    
+    try:
+        new_student = Student(
+            full_name=data['full_name'],
+            email=data['email'],
+            age=data['age'],
+            cgpa=data.get('cgpa', 0.0),
+            is_active=data.get('is_active', True),
+            joined_date=data['joined_date']
+        )
+        db.session.add(new_student)
+        db.session.commit()
+        return jsonify({'message': 'Student added successfully!'}), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
 
 
 if __name__ == "__main__":
+    try:
+        with app.app_context():
+            db.session.execute(text("SELECT 1"))
+            print("SUCCESS: Database Connected Successfully")
+            db.create_all()
+
+    except Exception as e:
+        print("ERROR: Database Connection Failed")
+        print(e)
+
     app.run(debug=True)
